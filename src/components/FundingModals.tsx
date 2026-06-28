@@ -43,7 +43,7 @@ export default function FundingModals() {
   const [cvv, setCvv] = useState("");
   const [country, setCountry] = useState("United Kingdom");
   // Deposit form states
-  const [method, setMethod] = useState<'stripe' | 'mobile_money'>('stripe');
+  const [method, setMethod] = useState<'stripe' | 'mobile_money'>('mobile_money');
   const [provider, setProvider] = useState('M-Pesa');
   const [amount, setAmount] = useState('100');
   const [phone, setPhone] = useState('');
@@ -63,14 +63,14 @@ export default function FundingModals() {
   const [wPrevBalance, setWPrevBalance] = useState(0);
   const [wDisplayBalance, setWDisplayBalance] = useState(0);
 
-  const PREDEFINED_DEPOSITS = [0.5, 50, 100, 200, 500, 1000, 2000, 5000];
+  const PREDEFINED_DEPOSITS = [20, 50, 100, 200, 500, 1000, 2000, 5000];
 
   // Sync state when Deposit Modal opens
   useEffect(() => {
     if (showDepositModal) {
       setAmount('100');
       setDepositStep('form');
-      setMethod('stripe');
+      setMethod('mobile_money');
     }
   }, [showDepositModal]);
 
@@ -162,7 +162,7 @@ export default function FundingModals() {
 
     const numAmt = parseFloat(amount);
 
-    const MIN_DEPOSIT = 0.5;
+    const MIN_DEPOSIT = 20;
 
     if (isNaN(numAmt) || numAmt < MIN_DEPOSIT) {
         return alert(`Minimum deposit is $${MIN_DEPOSIT}`);
@@ -205,67 +205,56 @@ export default function FundingModals() {
 
     setProcessingText("Connecting to Stripe...");
 
-    try{
+    try {
 
-        /*
-            Call backend
-
-            POST /api/payments/create-intent
-
-        */
-
-            const token = await user.getIdToken();
-
-        const res = await fetch(
-            "https://bongaapp.co.tz/api/trading/deposit/initiate",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                  firebase_uid: user.uid,
-                  phone: `${countryCode}${phone}`,
-                  provider,
-                  amount: Number(amount),
-              })
-            }
-        );
-          
-        if (method === "mobile_money") {
-
-          if (!/^[67]\d{8}$/.test(phone)) {
-              return alert("Enter a valid mobile number starting with 6 or 7.");
-          }
-      
-      }
-        // const res = await fetch(...); // Removed invalid fetch call
-
-        const text = await res.text();
-
-        console.log("STATUS:", res.status);
-        console.log("BODY:", text);
-
-        let data;
-
-        try{
-            data = JSON.parse(text);
-        }catch{
-
-            throw new Error(text);
-
+      const token = await user.getIdToken();
+  
+      console.log("====== STARTING PAYMENT ======");
+      console.log("Token:", token);
+      console.log("Phone:", `${countryCode}${phone}`);
+      console.log("Amount:", amount);
+  
+      const res = await fetch(
+        "https://bongaapp.co.tz/api/trading/deposit/initiate",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+                firebase_uid: user.uid,
+                phone: `${countryCode}${phone}`,
+                provider,
+                amount: Number(amount),
+            })
         }
-
-        console.log(data);
-
-        if (!res.ok) {
-            throw new Error(data.message || "Server error.");
-        }
-        
-        if (!data.success) {
-            throw new Error(data.message || "Payment failed.");
-        }
+    );
+    
+    console.log("HTTP STATUS:", res.status);
+    console.log("OK:", res.ok);
+    
+    const text = await res.text();
+    
+    console.log("RAW RESPONSE:", text);
+    
+    let data;
+    
+    try {
+        data = JSON.parse(text);
+    } catch {
+        throw new Error(text);
+    }
+    
+    console.log("PARSED RESPONSE:", data);
+    
+    if (!res.ok) {
+        throw new Error(data.message || "Server error.");
+    }
+    
+    if (!data.success) {
+        throw new Error(data.message || "Payment failed.");
+    }
 
         const transaction = data.transactionNumber;
 
@@ -484,27 +473,40 @@ export default function FundingModals() {
                   </div>
 
                   {/* Payment selection tabs */}
-                  <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-bg-dark border border-border-dark rounded-[3px]">
+                  <div className="grid grid-cols-2 gap-2 bg-bg-dark border border-border-dark rounded-[4px] p-1">
+
                     <button
                       type="button"
-                      onClick={() => { sound.playClick(); setMethod('stripe'); }}
-                      className={`py-1.5 text-[10px] font-mono uppercase rounded-[2px] flex items-center justify-center space-x-1.5 cursor-pointer ${
-                        method === 'stripe' ? 'bg-primary-blue text-white' : 'text-gray-400 hover:text-white'
+                      onClick={() => {
+                        sound.playClick();
+                        setMethod("mobile_money");
+                      }}
+                      className={`flex items-center justify-center gap-2 py-3 rounded-[3px] text-[11px] font-bold transition-all duration-200 ${
+                        method === "mobile_money"
+                          ? "bg-orange-accent text-bg-dark shadow-lg"
+                          : "text-gray-400 hover:text-white hover:bg-white/5"
                       }`}
                     >
-                      <CreditCard className="w-3.5 h-3.5" />
-                      <span>Credit Card</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { sound.playClick(); setMethod('mobile_money'); }}
-                      className={`py-1.5 text-[10px] font-mono uppercase rounded-[2px] flex items-center justify-center space-x-1.5 cursor-pointer ${
-                        method === 'mobile_money' ? 'bg-primary-blue text-white' : 'text-gray-400 hover:text-white'
-                      }`}
-                    >
-                      <PhoneCall className="w-3.5 h-3.5" />
+                      <PhoneCall className="w-4 h-4" />
                       <span>Mobile Money</span>
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setMethod("stripe");
+                      }}
+                      className={`flex items-center justify-center gap-2 py-3 rounded-[3px] text-[11px] font-bold transition-all duration-200 ${
+                        method === "stripe"
+                          ? "bg-primary-blue text-white shadow-lg"
+                          : "text-gray-400 hover:text-white hover:bg-white/5"
+                      }`}
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      <span>Credit Card</span>
+                    </button>
+
                   </div>
 
                   {method === "stripe" && (
@@ -686,25 +688,10 @@ export default function FundingModals() {
                     </div>
                   </div>
 
-                  {/* Phone Input for mobile money */}
-                  {method === 'mobile_money' && (
-                    <div className="space-y-1">
-                      <label className="text-[9px] font-mono text-gray-500 uppercase">Phone Number</label>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+254 700 000 000"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className="w-full bg-bg-dark border border-border-dark font-mono text-xs text-white rounded-[2px] p-1.5 focus:outline-none focus:border-primary-blue"
-                      />
-                    </div>
-                  )}
-
                   {/* Guideline */}
                   <div className="bg-primary-blue/5 border border-primary-blue/10 p-2.5 rounded-[2px] text-center">
                     <p className="text-[10px] font-mono text-primary-blue font-bold tracking-wider uppercase">
-                      Minimum Deposit: $0.5
+                      Minimum Deposit: $20
                     </p>
                     <p className="text-[8px] text-gray-400 font-sans mt-0.5 leading-normal">
                       Only predefined amounts are supported. Deposits below $20 are rejected.
@@ -1017,6 +1004,19 @@ export default function FundingModals() {
                       <div className="space-y-2">
                         <label className="text-[9px] text-gray-500 font-mono uppercase tracking-wider block">Payment Channel</label>
                         <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-bg-dark border border-border-dark rounded-[2px]">
+                        <button
+                            type="button"
+                            onClick={() => { sound.playClick(); setWMethod('mobile_money'); }}
+                            className={`flex items-center justify-center space-x-1 py-1.5 rounded-[2px] cursor-pointer transition-all text-[10px] uppercase font-mono font-bold ${
+                              wMethod === 'mobile_money'
+                                ? 'bg-orange-accent text-bg-dark shadow-xs'
+                                : 'text-gray-400 hover:text-white'
+                            }`}
+                          >
+                            <PhoneCall className="w-3.5 h-3.5" />
+                            <span>Mobile Money (Recommended)</span>
+                          </button>
+                          
                           <button
                             type="button"
                             onClick={() => { sound.playClick(); setWMethod('stripe'); }}
@@ -1029,18 +1029,7 @@ export default function FundingModals() {
                             <CreditCard className="w-3.5 h-3.5" />
                             <span>Credit Card</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => { sound.playClick(); setWMethod('mobile_money'); }}
-                            className={`flex items-center justify-center space-x-1 py-1.5 rounded-[2px] cursor-pointer transition-all text-[10px] uppercase font-mono font-bold ${
-                              wMethod === 'mobile_money'
-                                ? 'bg-orange-accent text-bg-dark shadow-xs'
-                                : 'text-gray-400 hover:text-white'
-                            }`}
-                          >
-                            <PhoneCall className="w-3.5 h-3.5" />
-                            <span>Mobile Money</span>
-                          </button>
+                          
                         </div>
                       </div>
 

@@ -76,7 +76,7 @@ export default function ProfileTab() {
   const [activeModal, setActiveModal] = useState<'deposit' | 'withdraw' | null>(null);
   
   // Deposit and withdraw form states
-  const [method, setMethod] = useState<'stripe' | 'mobile_money'>('stripe');
+  const [method, setMethod] = useState<'stripe' | 'mobile_money'>('mobile_money');
   const [provider, setProvider] = useState('M-Pesa');
   const [amount, setAmount] = useState('100');
   const [phone, setPhone] = useState('');
@@ -627,6 +627,17 @@ export default function ProfileTab() {
 
                       {/* Payment selection tabs */}
                       <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-bg-dark border border-border-dark rounded-[3px]">
+                      <button
+                          type="button"
+                          onClick={() => { sound.playClick(); setMethod('mobile_money'); }}
+                          className={`py-1.5 text-[10px] font-mono uppercase rounded-[2px] flex items-center justify-center space-x-1.5 ${
+                            method === 'mobile_money' ? 'bg-primary-blue text-white' : 'text-gray-400 hover:text-white'
+                          }`}
+                        >
+                          <PhoneCall className="w-3.5 h-3.5" />
+                          <span>Mobile Money</span>
+                        </button>
+                        
                         <button
                           type="button"
                           onClick={() => { sound.playClick(); setMethod('stripe'); }}
@@ -637,16 +648,7 @@ export default function ProfileTab() {
                           <CreditCard className="w-3.5 h-3.5" />
                           <span>Credit Card</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => { sound.playClick(); setMethod('mobile_money'); }}
-                          className={`py-1.5 text-[10px] font-mono uppercase rounded-[2px] flex items-center justify-center space-x-1.5 ${
-                            method === 'mobile_money' ? 'bg-primary-blue text-white' : 'text-gray-400 hover:text-white'
-                          }`}
-                        >
-                          <PhoneCall className="w-3.5 h-3.5" />
-                          <span>Mobile Money</span>
-                        </button>
+                      
                       </div>
 
                       {/* Provider selection for Mobile Money */}
@@ -930,6 +932,16 @@ export default function ProfileTab() {
                     <form onSubmit={handleWithdrawSubmit} className="space-y-4">
                       {/* Payment selection tabs */}
                       <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-bg-dark border border-border-dark rounded-[3px]">
+                      <button
+                          type="button"
+                          onClick={() => { sound.playClick(); setMethod('mobile_money'); }}
+                          className={`py-1.5 text-[10px] font-mono uppercase rounded-[2px] flex items-center justify-center space-x-1.5 ${
+                            method === 'mobile_money' ? 'bg-primary-blue text-white' : 'text-gray-400 hover:text-white'
+                          }`}
+                        >
+                          <PhoneCall className="w-3.5 h-3.5" />
+                          <span>Mobile Money</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => { sound.playClick(); setMethod('stripe'); }}
@@ -940,16 +952,7 @@ export default function ProfileTab() {
                           <CreditCard className="w-3.5 h-3.5" />
                           <span>Credit Card</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => { sound.playClick(); setMethod('mobile_money'); }}
-                          className={`py-1.5 text-[10px] font-mono uppercase rounded-[2px] flex items-center justify-center space-x-1.5 ${
-                            method === 'mobile_money' ? 'bg-primary-blue text-white' : 'text-gray-400 hover:text-white'
-                          }`}
-                        >
-                          <PhoneCall className="w-3.5 h-3.5" />
-                          <span>Mobile Money</span>
-                        </button>
+                        
                       </div>
 
                       {/* Provider selection for Mobile Money */}

@@ -173,7 +173,7 @@ const getInitialState = (): GlobalState => {
     {
       id: 'init-1',
       type: 'info',
-      title: 'Welcome to TradeX',
+      title: 'Welcome to TradeIQ',
       message: 'Explore the next generation of smart high-speed trading.',
       timestamp: Date.now() - 5000
     }

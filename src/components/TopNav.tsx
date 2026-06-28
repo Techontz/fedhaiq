@@ -4,6 +4,7 @@
  */
 
 import React, { useState, FormEvent } from 'react';
+import logo from '../assets/logo.png';
 import { useTradeStore } from '../hooks/useTradeStore';
 import { Bell, ShieldAlert, CheckCircle2, Info, AlertTriangle, RotateCcw, X, Volume2, VolumeX, Link, Key, Cpu, Wifi, Menu, ArrowUpRight, ArrowDownRight, Shield, HelpCircle, LogOut, Wallet, History, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -87,11 +88,13 @@ export default function TopNav() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center space-x-2">
-            <div className="bg-primary-blue text-white font-mono text-lg font-black w-7 h-7 flex items-center justify-center rounded-[3px]">
-              T
-            </div>
+          <img
+              src={logo}
+              alt="TradeIQ"
+              className="w-8 h-8 object-contain"
+            />
             <span className="font-display font-bold tracking-wider text-lg text-white">
-              TRADE<span className="text-primary-blue">X</span>
+              Trade<span className="text-primary-blue">IQ</span>
             </span>
           </div>
 
@@ -258,11 +261,13 @@ export default function TopNav() {
           <div className="flex items-center justify-between">
             {/* Logo and Title */}
             <div className="flex items-center space-x-2">
-              <div className="bg-primary-blue text-white font-mono text-base font-black w-6.5 h-6.5 flex items-center justify-center rounded-[3px]">
-                T
-              </div>
+            <img
+                src={logo}
+                alt="TradeIQ"
+                className="w-8 h-8 object-contain"
+            />
               <span className="font-display font-bold tracking-wider text-base text-white">
-                TRADE<span className="text-primary-blue">X</span>
+              Trade<span className="text-primary-blue">IQ</span>
               </span>
             </div>
 
