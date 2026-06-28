@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "The user profile data and trading balance statistics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "username": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "accountCreated": { "type": "string" },
+        "lastLogin": { "type": "string" },
+        "accountStatus": { "type": "string" },
+        "country": { "type": "string" },
+        "language": { "type": "string" },
+        "currency": { "type": "string" },
+        "demoBalance": { "type": "number" },
+        "realBalance": { "type": "number" },
+        "totalTrades": { "type": "number" },
+        "winningTrades": { "type": "number" },
+        "losingTrades": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "bestTrade": { "type": "number" },
+        "worstTrade": { "type": "number" },
+        "winRate": { "type": "number" },
+        "totalDeposits": { "type": "number" },
+        "totalWithdrawals": { "type": "number" },
+        "lastDepositAmount": { "type": "number" },
+        "tradeLimit": { "type": "number" },
+        "tradesUsedToday": { "type": "number" },
+        "notificationsEnabled": { "type": "boolean" },
+        "soundEnabled": { "type": "boolean" },
+        "theme": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "fullName", "email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User specific documents containing account states and logs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "TradeX",
+  "description": "A premium, high-performance frontend for a modern trading platform featuring real-time interactive charts, AI bot strategy analytics, last digit stats, simulated deposits/withdrawals, and local storage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
