@@ -4,7 +4,7 @@
  */
 
 import React, { useState, FormEvent } from 'react';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.png'; // Adjust the path to the actual location of your logo file
 import { useTradeStore } from '../hooks/useTradeStore';
 import { Bell, ShieldAlert, CheckCircle2, Info, AlertTriangle, RotateCcw, X, Volume2, VolumeX, Link, Key, Cpu, Wifi, Menu, ArrowUpRight, ArrowDownRight, Shield, HelpCircle, LogOut, Wallet, History, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -440,11 +440,13 @@ export default function TopNav() {
                 {/* Header of Drawer */}
                 <div className="flex items-center justify-between border-b border-border-dark pb-3">
                   <div className="flex items-center space-x-2">
-                    <div className="bg-primary-blue text-white font-mono text-base font-black w-6.5 h-6.5 flex items-center justify-center rounded-[3px]">
-                      T
-                    </div>
+                  <img
+                    src={logo}
+                    alt="TradeIQ Logo"
+                    className="w-11 h-11 object-contain"
+                  />
                     <span className="font-display font-bold tracking-wider text-base text-white">
-                      TRADE<span className="text-primary-blue">X</span>
+                      Trade<span className="text-primary-blue">IQ</span>
                     </span>
                   </div>
                   <button 

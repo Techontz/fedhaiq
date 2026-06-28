@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import logo from '../assets/logo.png'; // Adjust the path to the actual location of your logo file
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -244,28 +245,68 @@ export default function AuthScreens() {
 
   // Main UI Wrapper
   return (
-    <div className="min-h-screen bg-bg-dark text-white flex flex-col justify-center items-center px-4 py-8 select-none font-sans relative overflow-hidden">
+  <div className="min-h-screen text-white flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden">
+
+    {/* Forex Background */}
+    <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover"
+    >
+        <source src="/videos/forex-bg.mp4" type="video/mp4" />
+    </video>
+
+    {/* Dark Overlay */}
+    <div className="absolute inset-0 bg-black/75 backdrop-blur-[2px]" />
+
+    {/* Blue Glow */}
+    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary-blue/10 via-transparent to-orange-accent/10" />
       {/* Decorative Glowing Elements */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary-blue/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-orange-accent/5 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Auth Container Card */}
-      <div className="w-full max-w-[430px] bg-card-dark border border-border-dark p-6 sm:p-8 rounded-[3px] shadow-2xl relative z-10">
-        
+      <div className="
+        w-full
+        max-w-md
+        backdrop-blur-xl
+        bg-black/45
+        border
+        border-white/10
+        rounded-xl
+        shadow-2xl
+        p-8
+        relative
+        z-20
+        ">        
         {/* Brand Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center space-x-2.5 mb-2.5">
-            <div className="bg-primary-blue text-white font-mono text-xl font-black w-8 h-8 flex items-center justify-center rounded-[3px]">
-              T
-            </div>
-            <span className="font-display font-bold tracking-widest text-xl text-white">
-              TRADE<span className="text-primary-blue">X</span>
-            </span>
-          </div>
-          <p className="text-[10px] font-mono uppercase tracking-wider text-gray-500">
-            PRO MULTI-ASSET TRADING TERMINAL
-          </p>
-        </div>
+
+  <div className="inline-flex items-center space-x-3 mb-3">
+
+    <img
+              src={logo}
+              alt="TradeIQ"
+              className="w-8 h-8 object-contain"
+            />
+
+    <div className="flex flex-col items-start leading-none">
+
+      <span className="font-display font-black tracking-[0.18em] text-2xl text-white">
+        Trade<span className="text-primary-blue">IQ</span>
+      </span>
+
+    </div>
+
+  </div>
+
+  <p className="text-sm text-gray-400">
+    Trade Smarter. Powered by AI.
+  </p>
+
+</div>
 
         {/* Error/Success Alert Boxes */}
         <AnimatePresence mode="wait">
@@ -303,7 +344,7 @@ export default function AuthScreens() {
             transition={{ duration: 0.15 }}
           >
             <h2 className="text-base font-bold text-white mb-6 uppercase tracking-wider font-mono border-b border-border-dark pb-2">
-              Terminal Authentication
+              Welcome Back
             </h2>
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
@@ -378,7 +419,7 @@ export default function AuthScreens() {
                   <RefreshCw className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <span>Initialize Terminal Session</span>
+                    <span>Sign In</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -407,7 +448,7 @@ export default function AuthScreens() {
             transition={{ duration: 0.15 }}
           >
             <h2 className="text-base font-bold text-white mb-6 uppercase tracking-wider font-mono border-b border-border-dark pb-2">
-              Operator Registration
+              Create Account
             </h2>
             <form onSubmit={handleRegister} className="space-y-4">
               <div className="space-y-1.5">
@@ -501,7 +542,7 @@ export default function AuthScreens() {
                   <RefreshCw className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <span>Create Secure Operator Account</span>
+                    <span>Create Account</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -530,12 +571,9 @@ export default function AuthScreens() {
             transition={{ duration: 0.15 }}
           >
             <h2 className="text-base font-bold text-white mb-6 uppercase tracking-wider font-mono border-b border-border-dark pb-2">
-              Reset Key Authorization
+              Forgot Password
             </h2>
             <form onSubmit={handleForgotPassword} className="space-y-4">
-              <p className="text-[10.5px] font-mono text-gray-400 leading-relaxed uppercase pb-2">
-                We will transmit an cryptographic secure authentication reset token to your registered email address.
-              </p>
 
               <div className="space-y-1.5">
                 <label className="text-[10px] font-mono text-gray-400 uppercase tracking-wider">Email Address</label>
@@ -562,7 +600,7 @@ export default function AuthScreens() {
                   <RefreshCw className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <span>Send Reset Email</span>
+                    <span>Send Link</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -588,21 +626,21 @@ export default function AuthScreens() {
             className="space-y-5"
           >
             <div className="text-center py-2 space-y-3">
-              <div className="w-16 h-16 bg-orange-accent/10 border border-orange-accent/25 rounded-full flex items-center justify-center mx-auto">
-                <Mail className="w-8 h-8 text-orange-accent animate-pulse" />
+            <div className="w-20 h-20 rounded-full bg-primary-blue/10 border border-primary-blue/30 flex items-center justify-center mx-auto">
+
+              <Mail className="w-10 h-10 text-primary-blue animate-pulse"/>
+
               </div>
               <div>
                 <h2 className="text-base font-bold text-white uppercase tracking-wider font-mono">
                   Verify Credentials
                 </h2>
-                <p className="text-[10px] font-mono text-gray-500 uppercase mt-0.5">
-                  CRITICAL AUTHENTICATION STEP
-                </p>
+              
               </div>
             </div>
 
             <p className="text-[11px] font-mono text-gray-400 leading-relaxed uppercase border-t border-b border-border-dark/60 py-3 text-center">
-              A cryptographic verification sequence was sent to:<br />
+              Check your inbox and verify your email.<br />
               <span className="text-white font-bold block mt-1">{email || user?.email}</span>
             </p>
 
@@ -621,7 +659,7 @@ export default function AuthScreens() {
                 className="w-full bg-green-accent text-bg-dark font-mono font-black uppercase tracking-wider py-2.5 rounded-[3px] text-xs flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-lg shadow-green-accent/15"
               >
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                <span>Refresh Status / Continue</span>
+                <span>Continue</span>
               </button>
 
               <button
@@ -653,7 +691,7 @@ export default function AuthScreens() {
       {/* Trust & Safe badge */}
       <div className="mt-8 flex items-center space-x-2 text-[9px] font-mono text-gray-500 uppercase tracking-widest relative z-10">
         <ShieldCheck className="w-4 h-4 text-primary-blue" />
-        <span>SECURE END-TO-END AES-256 BANKING-LEVEL PROTECTION</span>
+        <span>Protected by Bank-Level Security</span>
       </div>
     </div>
   );
