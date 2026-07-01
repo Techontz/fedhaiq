@@ -35,6 +35,7 @@ export default function FundingModals() {
     addNotification
   } = useTradeStore();
 
+  const [hasDeposited, setHasDeposited] = useState(false);
   const [countryCode, setCountryCode] = useState("255");
   const { user } = useAuth();
   const [cardHolder, setCardHolder] = useState("");
@@ -280,7 +281,8 @@ export default function FundingModals() {
 
             clearInterval(poll);
 
-            deposit(parseFloat(amount),provider);
+            deposit(parseFloat(amount), provider);
+            setHasDeposited(true);
 
             sound.playDepositSuccess();
 
@@ -330,11 +332,36 @@ export default function FundingModals() {
   };
 
   const handleWithdrawNext = (e: FormEvent) => {
+
     e.preventDefault();
     sound.playClick();
+
     const numAmt = parseFloat(wAmount);
-    if (isNaN(numAmt) || numAmt < 100 || numAmt > realBalance) return;
-    setWWithdrawStep('summary');
+
+    const MIN_ACCOUNT_BALANCE = 100;
+    const MIN_WITHDRAW = 10;
+
+    // User has NEVER deposited
+    if (!hasDeposited) {
+        setWithdrawModal("no_funds");
+        return;
+    }
+
+    // User deposited but balance is below $100
+    if (realBalance < MIN_ACCOUNT_BALANCE) {
+        setWithdrawModal("min_limit");
+        return;
+    }
+
+    if (
+        isNaN(numAmt) ||
+        numAmt < MIN_WITHDRAW ||
+        numAmt > realBalance
+    ) {
+        return;
+    }
+
+    setWWithdrawStep("summary");
   };
 
   const startWithdrawProcess = () => {
@@ -903,7 +930,7 @@ export default function FundingModals() {
                   </div>
 
                   <p className="text-xs text-gray-400 text-center leading-relaxed font-sans">
-                    Your Real Account doesn't have any deposited funds or trading history yet. Please make an initial deposit before requesting withdrawals.
+                    You haven't made your first deposit yet. Add funds to your Real Account to start trading and become eligible for withdrawals.
                   </p>
 
                   <div className="bg-bg-dark border border-border-dark rounded-[2px] p-3 text-center font-mono">
@@ -944,12 +971,14 @@ export default function FundingModals() {
                       <AlertTriangle className="w-6 h-6 text-red-accent" />
                     </div>
                     <h3 className="text-md font-bold text-white uppercase tracking-wider">
-                      Minimum Withdrawal
+                    Withdrawal Locked
                     </h3>
                   </div>
 
                   <p className="text-xs text-gray-400 text-center leading-relaxed font-sans">
-                    The minimum allowed amount for withdrawals is <strong className="text-white">$100.00</strong>. Please grow your trading balance or add more funds to become eligible.
+                    Your current balance is below the minimum withdrawal eligibility balance of <strong>$100</strong>.
+
+                    Once your Real Account reaches <strong>$100</strong>, you'll be able to withdraw any amount from <strong>$10</strong> up to your available balance.
                   </p>
 
                   <div className="bg-bg-dark border border-border-dark rounded-[2px] p-3 grid grid-cols-2 gap-2 text-center font-mono text-xs">
@@ -1037,7 +1066,9 @@ export default function FundingModals() {
                       <div className="space-y-1.5">
                         <div className="flex justify-between items-center text-[9px] font-mono uppercase tracking-wider text-gray-500">
                           <span>Amount (USD)</span>
-                          <span className="text-[8px]">Min: $100.00</span>
+                          <span className="text-[8px]">
+                              Min Withdraw: $10
+                          </span>
                         </div>
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-gray-500">$</span>
@@ -1045,7 +1076,7 @@ export default function FundingModals() {
                             type="number"
                             value={wAmount}
                             onChange={(e) => setWAmount(e.target.value)}
-                            min="100"
+                            min="10"
                             max={realBalance}
                             step="any"
                             required
@@ -1053,8 +1084,10 @@ export default function FundingModals() {
                             placeholder="100.00"
                           />
                         </div>
-                        {parseFloat(wAmount) < 100 && (
-                          <p className="text-[8px] text-red-accent font-mono">Amount must be at least $100.00</p>
+                        {realBalance >= 100 && parseFloat(wAmount) < 10 && (
+                            <p className="text-[8px] text-red-accent font-mono">
+                                Minimum withdrawal amount is $10.00
+                            </p>
                         )}
                         {parseFloat(wAmount) > realBalance && (
                           <p className="text-[8px] text-red-accent font-mono">Insufficient balance available</p>
@@ -1108,7 +1141,10 @@ export default function FundingModals() {
 
                       <button
                         type="submit"
-                        disabled={parseFloat(wAmount) < 100 || parseFloat(wAmount) > realBalance}
+                        disabled={
+                          parseFloat(wAmount) < 10 ||
+                          parseFloat(wAmount) > realBalance
+                      }
                         className="w-full bg-green-accent disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed text-bg-dark text-xs font-bold py-2 rounded-[2px] hover:opacity-95 uppercase tracking-widest font-mono cursor-pointer transition-all"
                       >
                         Review Request
