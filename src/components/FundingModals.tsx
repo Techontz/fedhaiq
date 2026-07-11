@@ -45,7 +45,7 @@ export default function FundingModals() {
   const [country, setCountry] = useState("United Kingdom");
   // Deposit form states
   const [method, setMethod] = useState<'stripe' | 'mobile_money'>('mobile_money');
-  const [provider, setProvider] = useState('M-Pesa');
+  const provider = "M-Pesa";
   const [amount, setAmount] = useState('100');
   const [phone, setPhone] = useState('');
   const [depositStep, setDepositStep] = useState<'form' | 'confirming' | 'processing' | 'success'>('form');
@@ -185,12 +185,28 @@ export default function FundingModals() {
 
     }
 
-    if(method==="mobile_money"){
+    if (method === "mobile_money") {
 
-        if(phone.trim()==="")
-            return alert("Enter phone number.");
-
-    }
+      if (!phone.trim()) {
+          return alert("Please enter your Vodacom M-Pesa number.");
+      }
+  
+      if (!/^\d{9}$/.test(phone)) {
+          return alert(
+              "Phone number must contain exactly 9 digits.\n\nExample:\n742123456"
+          );
+      }
+  
+      const prefix = phone.substring(0, 2);
+  
+      const vodacomPrefixes = ["74", "75", "76", "79"];
+  
+      if (!vodacomPrefixes.includes(prefix)) {
+          return alert(
+              "Only Vodacom Tanzania M-Pesa numbers are supported.\n\nSupported prefixes:\n\n074\n075\n076\n079"
+          );
+      }
+  }
 
     setDepositStep("confirming");
 
@@ -659,21 +675,41 @@ export default function FundingModals() {
                         <input
                           type="tel"
                           value={phone}
-                          onChange={(e) =>
-                            setPhone(e.target.value.replace(/\D/g, ""))
-                          }
-                          placeholder="712345678"
+                          onChange={(e) => {
+                              const value = e.target.value
+                                  .replace(/\D/g, "")
+                                  .slice(0, 9);
+
+                              setPhone(value);
+                          }}
+                          placeholder="742123456"
+                          inputMode="numeric"
                           maxLength={9}
                           required
                           className="flex-1 bg-bg-dark border border-border-dark rounded-[2px] p-2 text-xs text-white"
-                        />
+                      />
 
                       </div>
 
-                      <p className="text-[9px] text-gray-500">
-                        Enter the number beginning with <strong>6</strong> or <strong>7</strong>.
-                        Example: <strong>712345678</strong>
-                      </p>
+                      <div className="bg-amber-500/10 border border-amber-500/30 rounded-[3px] p-2">
+                          <p className="text-[10px] text-amber-300 font-semibold">
+                              ⚠ This payment gateway currently supports Vodacom Tanzania M-Pesa only.
+                          </p>
+
+                          <p className="text-[9px] text-gray-300 mt-1 leading-relaxed">
+                              Enter your mobile number without the leading <strong>0</strong>.
+                              <br />
+                              Supported prefixes:
+                              <strong> 074, 075, 076 and 079</strong>.
+                              <br />
+                              Example:
+                              <strong> 742123456</strong>
+                          </p>
+
+                          <p className="text-[9px] text-red-300 mt-2">
+                              Airtel Money, Yas, Halotel, TTCL and other mobile networks are not supported.
+                          </p>
+                      </div>
                     </div>
                   )}
 
